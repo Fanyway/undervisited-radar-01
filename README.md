@@ -1,29 +1,33 @@
-# Undervisited Radar — Roblox Breakout Forecaster
+# Undervisited Radar — Rank the Next Roblox Breakout
 
-`main.py` reads one snapshot of Roblox games (total visits, favorites,
-average session length, days since release, and 14 days of daily visits)
-and writes a ranked list of at most 10 game ids it expects to pass 100,000
-total visits within the 30 days after the snapshot.
+A forecaster for the make.fun bounty "Undervisited Radar: Rank the Next
+Roblox Breakout". Given a snapshot of Roblox games (total visits, favorites,
+session length, days since release, 14 daily visit counts), it ranks the
+eligible games (under 25,000 visits) most likely to pass 100,000 total
+visits within the 30 days after the snapshot.
 
-How it works:
+## How it works
 
-- Each eligible game (under 25,000 visits) gets a robust log-linear fit of
-  its daily visits, with one-day spikes rejected so a single viral day
-  cannot inflate the forecast.
-- Games are grouped into archetypes (steady growers, new launches, single
-  day of history, flat or fading games) and each archetype gets its own
-  expected 30-day multiplier on the fitted level, calibrated on the
-  practice snapshots.
-- Favorites share and session length adjust the forecast as staying-power
-  signals, and games are ranked by projected total visits relative to the
-  100,000 target.
-- The week itself is classified from platform-wide drift: in a week where
-  nothing is breaking out the answer is an empty list; quiet weeks take
-  few picks, viral weeks take up to 10.
+- **Robust log-linear fit** of each game's daily visits, dropping days that
+  sit far above the fitted trend, so one-day spikes cannot inflate the
+  forecast.
+- **30-day projection** from the fitted level and slope, ranked by projected
+  visits divided by the visits still needed to reach 100,000, with small
+  adjustments for favorites share and session length (staying power).
+- **Very young games** (1–2 days of history) are scored from their last day
+  with a small prior: most fade, a few launch explosively.
+- **Week detection** from the platform-wide drift (all games, last 3 days vs
+  first 3 days): a drift below 1.10 means a no-breakout week, answered with
+  an empty list. Otherwise the number of picks follows how many games clear
+  a strong-score bar, with 10 picks when many do (viral week).
 
-Run: `python3 main.py` reads `/input/<id>.in` and writes
-`/output/<id>.out` (or stdin to stdout when those paths are absent).
-Standard library only, deterministic, and fast.
+## Usage
+
+The program reads one snapshot from `/input/<id>.in` and writes its answer
+to `/output/<id>.out` (falling back to stdin/stdout when those paths are
+absent). Python 3.13, standard library only, deterministic.
+
+## Badges
 
 https://make.fun/badge/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4.svg
 https://make.fun/badge/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4/Fanyway/undervisited-radar-01/rank.svg
